@@ -327,7 +327,7 @@ if __name__ == "__main__":
     parser.add_argument('--debug', '-d', action='store_true',default=False, help='Enable debug mode, if enabled the cleanup will be skipped')
     parser.add_argument('--xor-key', '-xk', type=str, help='(Only if you need to encrypt the shellcode) XOR key in format AA,BB,...')
     parser.add_argument('--skip-loader-test', '-slt', action='store_true', default=False, help="Skip the test with the loader.cpp template")
-    parser.add_argument('--masm-file', '-mf', type=str, help='(Not implemented yet) Path to a custom MASM file to include external logic e.g. direct/indirect syscalls')
+    parser.add_argument('--masm-file', '-mf', type=str, help='Path to a custom MASM file to include external logic e.g. direct/indirect syscalls')
     args = parser.parse_args()
 
     # Process XOR key

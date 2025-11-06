@@ -60,16 +60,28 @@ PIC is essential in scenarios where the exact load address of the code is not kn
 
 Run the script from the command line with the following syntax:
 
-`python shgenob.py --code-file <path_to_c_file> [--debug] [--xor-key ]`
+```
+python shgenob.py --code-file <path_to_c_file> [--masm-file <path_to_masm_file>] [--debug] [--xor-key <key>]
+```
 
 Arguments:
 - `--code-file` or `-cf`: (Required) Path to the main.c file containing the PIC code
+- `--masm-file` or `-mf`: (Optional) Path to external .masm file to include additional assembly logic in the shellcode
 - `--debug` or `-d`: (Optional) Enable debug mode (skips cleanup of intermediate files)
 - `--xor-key` or `-xk`: (Optional) XOR key for encrypting the shellcode (format: AA,BB,CC)
 
-Example:
+Examples:
 
-`python shgenob.py --code-file main.c --debug --xor-key AA,BB,CC`
+```
+# Basic usage
+python shgenob.py --code-file main.c
+
+# With external MASM file
+python shgenob.py --code-file main.c --masm-file custom_logic.masm
+
+# With all options
+python shgenob.py --code-file main.c --masm-file custom_logic.masm --debug --xor-key AA,BB,CC
+```
 
 
 ## Function Descriptions
