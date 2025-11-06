@@ -34,7 +34,7 @@ def save_to_file(content, filename):
 
 
 
-def cleanup():
+def cleanup(args):
     # List of file extensions to delete
     extensions = ['*.asm', '*.exe', '*.obj', '*.lnk']
     
@@ -49,9 +49,15 @@ def cleanup():
         # Iterate through found files and delete them
         for file in files:
             try:
-                os.remove(file)
-                print(f"{GREEN}[+] Deleted: {file}{RESET}")
-                deleted_count += 1
+                if args.masm_file:
+                    if file != os.path.basename(args.masm_file):  # Avoid deleting the custom MASM file if specified
+                        os.remove(file)
+                        print(f"{GREEN}[+] Deleted: {file}{RESET}")
+                        deleted_count += 1
+                else:
+                    os.remove(file)
+                    print(f"{GREEN}[+] Deleted: {file}{RESET}")
+                    deleted_count += 1
             except Exception as e:
                 print(f"{RED}[-] Error deleting {file}{RESET}: {str(e)}")
 
@@ -208,6 +214,9 @@ AlignRSP ENDP
     # Modify gs:96 line
     new_lines = [line.replace('mov\trax, QWORD PTR gs:96', 'mov\trax, QWORD PTR gs:[96]') for line in new_lines]
 
+    # Remove FLAT references
+    new_lines = [line.replace('FLAT:', '') for line in new_lines]
+
     with open(asm_file, 'w') as f:
         f.writelines(new_lines)
 
@@ -240,7 +249,12 @@ def main(cpp_file,args):
     modify_asm_file(asm_file)
 
     # Run ml64.exe
-    ml64_command = f'ml64.exe "{asm_file}" /link /entry:AlignRSP'
+    if args.masm_file:
+        asm_files = f'"{asm_file}" "{args.masm_file}"'
+    else:
+        asm_files = f'"{asm_file}"'
+
+    ml64_command = f'ml64.exe {asm_files} /link /entry:AlignRSP'
     try:
         result = run_command_with_vcvars(ml64_command, vcvars_path)
     except subprocess.CalledProcessError as e:
@@ -289,7 +303,7 @@ def main(cpp_file,args):
     
     # Run the clean up if everything went ok
     if args.debug == False:
-        cleanup()
+        cleanup(args)
     else:
         print(f"{GREEN}[+] Skipping the cleanup, check intermediary files in the current folder{RESET}")
 
@@ -313,6 +327,7 @@ if __name__ == "__main__":
     parser.add_argument('--debug', '-d', action='store_true',default=False, help='Enable debug mode, if enabled the cleanup will be skipped')
     parser.add_argument('--xor-key', '-xk', type=str, help='(Only if you need to encrypt the shellcode) XOR key in format AA,BB,...')
     parser.add_argument('--skip-loader-test', '-slt', action='store_true', default=False, help="Skip the test with the loader.cpp template")
+    parser.add_argument('--masm-file', '-mf', type=str, help='(Not implemented yet) Path to a custom MASM file to include external logic e.g. direct/indirect syscalls')
     args = parser.parse_args()
 
     # Process XOR key
